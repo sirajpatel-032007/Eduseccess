@@ -18,8 +18,24 @@ import {
 } from "lucide-react";
 import { calculateDropoutRisk } from "../utils/aiEngine";
 import confetti from "canvas-confetti";
+import { fetchHealth } from "../utils/api";
 
 export default function LivePredictor({ onTriggerIntervention }) {
+  const [backendStatus, setBackendStatus] = useState("checking"); // checking | connected | offline
+  const [backendInfo, setBackendInfo] = useState(null);
+
+  React.useEffect(() => {
+    async function checkApi() {
+      const health = await fetchHealth();
+      if (health) {
+        setBackendStatus("connected");
+        setBackendInfo(health);
+      } else {
+        setBackendStatus("offline");
+      }
+    }
+    checkApi();
+  }, []);
   // Input parameters state
   const [attendance, setAttendance] = useState(58);
   const [midtermScore, setMidtermScore] = useState(38);
@@ -75,9 +91,27 @@ export default function LivePredictor({ onTriggerIntervention }) {
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4 pb-2 border-b border-slate-800">
         <div>
-          <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-4 h-4" />
-            <span>Interactive AI Risk Simulator • Explainable AI (XAI)</span>
+          <div className="flex items-center gap-3 text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" />
+              <span>Interactive AI Risk Simulator • Explainable AI (XAI)</span>
+            </div>
+            <span>•</span>
+            {backendStatus === "checking" && (
+              <span className="text-slate-400 font-medium lowercase tracking-normal flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-500 animate-pulse"></span> checking backend...
+              </span>
+            )}
+            {backendStatus === "connected" && (
+              <span className="text-emerald-400 font-medium lowercase tracking-normal flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> connected to server ({backendInfo?.ai_model || "active"} model)
+              </span>
+            )}
+            {backendStatus === "offline" && (
+              <span className="text-amber-500 font-medium lowercase tracking-normal flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span> local model sandbox (offline)
+              </span>
+            )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-heading mt-1">
             Real-Time Student Dropout Prediction Engine
