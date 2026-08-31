@@ -3,8 +3,9 @@
 import http.server
 import json
 import urllib.parse
+import os
 
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 
 STUDENTS = [
     {
